@@ -18,6 +18,12 @@ export const createStockSchema = z
 				message: "buyingPrice is required for IN",
 			});
 		}
+		if (data.type === "IN" && data.salePrice === undefined) {
+			ctx.addIssue({
+				code: "custom",
+				message: "salePrice is required for IN",
+			});
+		}
 		if (data.type === "OUT" && data.salePrice === undefined) {
 			ctx.addIssue({
 				code: "custom",
@@ -32,6 +38,16 @@ export const createStockSchema = z
 			ctx.addIssue({
 				code: "custom",
 				message: "buyingPrice is required for positive ADJUSTMENT",
+			});
+		}
+		if (
+			data.type === "ADJUSTMENT" &&
+			data.quantity > 0 &&
+			data.salePrice === undefined
+		) {
+			ctx.addIssue({
+				code: "custom",
+				message: "salePrice is required for positive ADJUSTMENT",
 			});
 		}
 		if (data.type === "TRANSFER" && !data.toOwner) {

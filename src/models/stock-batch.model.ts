@@ -11,6 +11,7 @@ export interface StockBatch {
 	_id: ObjectId;
 	product: ObjectId;
 	buyingPrice: number;
+	salePrice: number;
 	initialQty: number;
 	remainingQty: number;
 	createdBy: ObjectId;
@@ -27,6 +28,7 @@ export interface BatchConsumption {
 export type CreateStockBatchInput = {
 	product: ObjectId;
 	buyingPrice: number;
+	salePrice: number;
 	initialQty: number;
 	remainingQty: number;
 	createdBy: ObjectId;
@@ -48,6 +50,7 @@ export async function createBatch(
 	const now = new Date();
 	const doc: OptionalId<StockBatch> = {
 		...data,
+		salePrice: data.salePrice ?? 0,
 		createdAt: now,
 		updatedAt: now,
 	};
@@ -145,6 +148,15 @@ export async function getLatestBatchPrice(productId: string): Promise<number> {
 		.limit(1)
 		.toArray();
 	return (results[0] as StockBatch | undefined)?.buyingPrice ?? 0;
+}
+
+export async function getLatestBatchSalePrice(productId: string): Promise<number> {
+	const results = await collection()
+		.find({ product: new ObjectId(productId) })
+		.sort({ createdAt: -1 })
+		.limit(1)
+		.toArray();
+	return (results[0] as StockBatch | undefined)?.salePrice ?? 0;
 }
 
 export async function restoreBatch(

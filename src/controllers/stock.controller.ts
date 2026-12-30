@@ -18,6 +18,7 @@ import {
 	findBatchById,
 	getBatchesByProduct,
 	getLatestBatchPrice,
+	getLatestBatchSalePrice,
 	getProductStockValue,
 	restoreBatch,
 } from "../models/stock-batch.model.js";
@@ -56,6 +57,7 @@ export async function createStockHandler(req: Request, res: Response) {
 		const batch = await createBatch({
 			product: new ObjectId(productId),
 			buyingPrice: body.buyingPrice ?? 0,
+			salePrice: body.salePrice ?? 0,
 			initialQty: body.quantity,
 			remainingQty: body.quantity,
 			createdBy,
@@ -66,6 +68,7 @@ export async function createStockHandler(req: Request, res: Response) {
 			quantity: number;
 			type: "IN";
 			buyingPrice: number;
+			salePrice: number;
 			reason: string;
 			reference?: string;
 			createdBatchId: ObjectId;
@@ -75,6 +78,7 @@ export async function createStockHandler(req: Request, res: Response) {
 			quantity: body.quantity,
 			type: "IN",
 			buyingPrice: body.buyingPrice ?? 0,
+			salePrice: body.salePrice ?? 0,
 			reason: body.reason,
 			createdBatchId: batch._id,
 			createdBy,
@@ -138,6 +142,7 @@ export async function createStockHandler(req: Request, res: Response) {
 			const batch = await createBatch({
 				product: new ObjectId(productId),
 				buyingPrice: body.buyingPrice ?? 0,
+				salePrice: body.salePrice ?? 0,
 				initialQty: body.quantity,
 				remainingQty: body.quantity,
 				createdBy,
@@ -148,6 +153,7 @@ export async function createStockHandler(req: Request, res: Response) {
 				quantity: number;
 				type: "ADJUSTMENT";
 				buyingPrice?: number;
+				salePrice?: number;
 				reason: string;
 				reference?: string;
 				createdBatchId: ObjectId;
@@ -161,6 +167,7 @@ export async function createStockHandler(req: Request, res: Response) {
 				createdBy,
 			};
 			if (body.buyingPrice !== undefined) input.buyingPrice = body.buyingPrice;
+			if (body.salePrice !== undefined) input.salePrice = body.salePrice;
 			if (body.reference !== undefined) input.reference = body.reference;
 
 			const movement = await createMovement(input);
@@ -343,11 +350,13 @@ export async function getStockSummaryHandler(req: Request, res: Response) {
 
 	const summary = await Promise.all(
 		products.map(async (product) => {
-			const [currentStock, totalValue, latestBatchPrice] = await Promise.all([
-				getCurrentStock(product._id.toString()),
-				getProductStockValue(product._id.toString()),
-				getLatestBatchPrice(product._id.toString()),
-			]);
+			const [currentStock, totalValue, latestBatchPrice, latestSalePrice] =
+				await Promise.all([
+					getCurrentStock(product._id.toString()),
+					getProductStockValue(product._id.toString()),
+					getLatestBatchPrice(product._id.toString()),
+					getLatestBatchSalePrice(product._id.toString()),
+				]);
 			return {
 				_id: product._id,
 				name: product.name,
@@ -359,6 +368,7 @@ export async function getStockSummaryHandler(req: Request, res: Response) {
 				currentStock,
 				totalValue,
 				latestBatchPrice,
+				latestSalePrice,
 			};
 		}),
 	);
