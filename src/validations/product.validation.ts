@@ -2,14 +2,14 @@ import { z } from "zod";
 
 const productAttributeSchema = z.object({
 	name: z.string().min(1).max(100),
-	value: z.string().min(1).max(200),
+	value: z.string().max(200),
 });
 
 export const createProductSchema = z.object({
 	category: z.string(),
 	brand: z.string(),
 	unit: z.string(),
-	attributes: z.array(productAttributeSchema).min(1),
+	attributes: z.array(productAttributeSchema),
 	owner: z.string().optional(),
 });
 

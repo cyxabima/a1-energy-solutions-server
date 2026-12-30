@@ -64,9 +64,10 @@ async function collectInheritedAttributes(
 function validateAttributes(
 	submitted: ProductAttribute[],
 	inherited: CategoryAttribute[],
-): void {
+): ProductAttribute[] {
 	// NOTE: here we are making a map to search the attributes object fast with its name
 	const inheritedMap = new Map(inherited.map((a) => [a.name, a]));
+	const cleaned: ProductAttribute[] = [];
 
 	for (const attr of submitted) {
 		const def = inheritedMap.get(attr.name);
@@ -78,19 +79,33 @@ function validateAttributes(
 			);
 		}
 
-		if (def.type === "select" && def.possibleValues.length > 0) {
-			if (!def.possibleValues.includes(attr.value)) {
+		const value = attr.value.trim();
+		if (!value) {
+			if (def.required) {
 				throw new ApiError(
 					400,
 					"VALIDATION_ERROR",
-					`Value "${attr.value}" is not allowed for attribute "${attr.name}". Allowed: ${def.possibleValues.join(", ")}`,
+					`Required attribute "${attr.name}" is missing`,
+				);
+			}
+			continue;
+		}
+
+		if (def.type === "select" && def.possibleValues.length > 0) {
+			if (!def.possibleValues.includes(value)) {
+				throw new ApiError(
+					400,
+					"VALIDATION_ERROR",
+					`Value "${value}" is not allowed for attribute "${attr.name}". Allowed: ${def.possibleValues.join(", ")}`,
 				);
 			}
 		}
+
+		cleaned.push({ name: attr.name, value });
 	}
 
 	const requiredAttrs = inherited.filter((a) => a.required);
-	const submittedNames = new Set(submitted.map((a) => a.name));
+	const submittedNames = new Set(cleaned.map((a) => a.name));
 	for (const req of requiredAttrs) {
 		if (!submittedNames.has(req.name)) {
 			throw new ApiError(
@@ -100,6 +115,8 @@ function validateAttributes(
 			);
 		}
 	}
+
+	return cleaned;
 }
 
 export async function createProductHandler(req: Request, res: Response) {
@@ -139,14 +156,14 @@ export async function createProductHandler(req: Request, res: Response) {
 	validateId(ownerId, "owner");
 
 	const inheritedAttrs = await collectInheritedAttributes(catId);
-	validateAttributes(body.attributes, inheritedAttrs);
+	const attributes = validateAttributes(body.attributes, inheritedAttrs);
 
 	const product = await createProduct({
 		category: new ObjectId(catId),
 		brand: new ObjectId(brandId),
 		unit: new ObjectId(unitId),
 		owner: new ObjectId(ownerId),
-		attributes: body.attributes,
+		attributes,
 	});
 
 	return res
@@ -278,8 +295,7 @@ export async function updateProductHandler(
 	if (body.attributes !== undefined) {
 		const catId = body.category ?? existing.category.toString();
 		const inheritedAttrs = await collectInheritedAttributes(catId);
-		validateAttributes(body.attributes, inheritedAttrs);
-		update.attributes = body.attributes;
+		update.attributes = validateAttributes(body.attributes, inheritedAttrs);
 	}
 
 	const product = await updateProduct(id, update);
