@@ -150,7 +150,9 @@ export async function getLatestBatchPrice(productId: string): Promise<number> {
 	return (results[0] as StockBatch | undefined)?.buyingPrice ?? 0;
 }
 
-export async function getLatestBatchSalePrice(productId: string): Promise<number> {
+export async function getLatestBatchSalePrice(
+	productId: string,
+): Promise<number> {
 	const results = await collection()
 		.find({ product: new ObjectId(productId) })
 		.sort({ createdAt: -1 })
