@@ -114,6 +114,13 @@ export async function createProductHandler(req: Request, res: Response) {
 	if (!cat) {
 		throw new ApiError(404, "NOT_FOUND", "Category not found");
 	}
+	if (!cat.parentId) {
+		throw new ApiError(
+			400,
+			"VALIDATION_ERROR",
+			"Root categories cannot have products. Select a subcategory.",
+		);
+	}
 
 	const brandDoc = await findBrandById(brandId);
 	if (!brandDoc) {
@@ -239,6 +246,13 @@ export async function updateProductHandler(
 		const cat = await findCategoryById(catId);
 		if (!cat) {
 			throw new ApiError(404, "NOT_FOUND", "Category not found");
+		}
+		if (!cat.parentId) {
+			throw new ApiError(
+				400,
+				"VALIDATION_ERROR",
+				"Root categories cannot have products. Select a subcategory.",
+			);
 		}
 		update.category = new ObjectId(catId);
 	}
