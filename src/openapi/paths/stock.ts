@@ -101,7 +101,7 @@ export const paths: Record<string, ZodOpenApiPathItemObject> = {
 			tags: ["Stocks"],
 			summary: "Get stock summary",
 			description:
-				"Paginated per-product current stock, value and latest batch buying price.",
+				"Paginated per-product current stock, value, latest batch buying price and latest sale price.",
 			security: secured,
 			requestParams: { query: summaryQuery },
 			responses: {

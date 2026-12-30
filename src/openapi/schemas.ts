@@ -231,6 +231,7 @@ export const stockBatch = z
 		_id: objectId,
 		product: objectId,
 		buyingPrice: money,
+		salePrice: money,
 		initialQty: z.number(),
 		remainingQty: z.number(),
 		createdBy: objectId,
@@ -291,6 +292,7 @@ export const stockSummaryRow = z
 		currentStock: z.number(),
 		totalValue: money,
 		latestBatchPrice: money,
+		latestSalePrice: money,
 	})
 	.meta({ id: "StockSummaryRow", description: "Product stock summary row" });
 
