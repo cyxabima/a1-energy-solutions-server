@@ -7,6 +7,10 @@ const router: ExpressRouter = Router();
 
 router.use(verifyJwt);
 
-router.get("/stats", authorizeRoles(["ADMIN", "OWNER"]), getDashboardStatsHandler);
+router.get(
+	"/stats",
+	authorizeRoles(["ADMIN", "OWNER"]),
+	getDashboardStatsHandler,
+);
 
 export default router;
