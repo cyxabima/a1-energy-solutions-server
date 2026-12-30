@@ -61,7 +61,7 @@ export const paths: Record<string, ZodOpenApiPathItemObject> = {
 			tags: ["Products"],
 			summary: "Create a product",
 			description:
-				"ADMIN or OWNER. Name and barcode are auto-generated from the category + attributes.",
+				"ADMIN or OWNER. Name is auto-built from brand, category, and attribute values. Barcode is auto.",
 			security: secured,
 			requestBody: jsonBody(createProductSchema, "Product fields"),
 			responses: {

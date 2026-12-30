@@ -1,6 +1,7 @@
 import { type Collection, ObjectId, type OptionalId } from "mongodb";
 import { getDb } from "../db/index.js";
-import { findAncestors, findCategoryById } from "./category.model.js";
+import { findBrandById } from "./brand.model.js";
+import { findCategoryById } from "./category.model.js";
 
 export interface ProductAttribute {
 	name: string;
@@ -61,10 +62,14 @@ async function generateBarcode(): Promise<string> {
 }
 
 export function generateProductName(
-	categoryNames: string[],
+	brandName: string,
+	categoryName: string,
 	attributes: ProductAttribute[],
 ): string {
-	return [...categoryNames, ...attributes.map((a) => a.value)].join(" ");
+	return [brandName, categoryName, ...attributes.map((a) => a.value)]
+		.map((part) => part.trim())
+		.filter(Boolean)
+		.join(" ");
 }
 
 export async function createProduct(
@@ -72,10 +77,15 @@ export async function createProduct(
 ): Promise<Product> {
 	const now = new Date();
 
-	const ancestors = await findAncestors(data.category.toString());
-	const category = await findCategoryById(data.category.toString());
-	const categoryNames = [...ancestors.map((c) => c.name), category?.name ?? ""];
-	const name = generateProductName(categoryNames, data.attributes);
+	const [category, brand] = await Promise.all([
+		findCategoryById(data.category.toString()),
+		findBrandById(data.brand.toString()),
+	]);
+	const name = generateProductName(
+		brand?.name ?? "",
+		category?.name ?? "",
+		data.attributes,
+	);
 	const barcode = await generateBarcode();
 
 	const doc: OptionalId<Product> = {
@@ -167,16 +177,23 @@ export async function updateProduct(
 		update.attributes = data.attributes;
 	}
 
-	if (data.attributes !== undefined || data.category !== undefined) {
+	if (
+		data.attributes !== undefined ||
+		data.category !== undefined ||
+		data.brand !== undefined
+	) {
 		const catId = (data.category ?? existing.category).toString();
-		const ancestors = await findAncestors(catId);
-		const categoryDoc = await findCategoryById(catId);
-		const categoryNames = [
-			...ancestors.map((c) => c.name),
-			categoryDoc?.name ?? "",
-		];
+		const brandId = (data.brand ?? existing.brand).toString();
+		const [categoryDoc, brandDoc] = await Promise.all([
+			findCategoryById(catId),
+			findBrandById(brandId),
+		]);
 		const attrs = data.attributes ?? existing.attributes;
-		update.name = generateProductName(categoryNames, attrs);
+		update.name = generateProductName(
+			brandDoc?.name ?? "",
+			categoryDoc?.name ?? "",
+			attrs,
+		);
 	}
 
 	return collection().findOneAndUpdate(
