@@ -23,7 +23,7 @@ router.get("/:id", getProductHandler);
 
 router.post(
 	"/",
-	authorizeRoles(["ADMIN", "OWNER"]),
+	authorizeRoles(["ADMIN", "OWNER", "STAFF"]),
 	validate(createProductSchema),
 	createProductHandler,
 );

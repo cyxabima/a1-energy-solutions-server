@@ -15,13 +15,17 @@ const router: ExpressRouter = Router();
 
 router.use(verifyJwt);
 
-router.get("/", getStockMovementsHandler);
+router.get("/", authorizeRoles(["ADMIN", "OWNER"]), getStockMovementsHandler);
 router.get("/summary", getStockSummaryHandler);
-router.get("/product/:productId", getProductStockHistoryHandler);
+router.get(
+	"/product/:productId",
+	authorizeRoles(["ADMIN", "OWNER"]),
+	getProductStockHistoryHandler,
+);
 
 router.post(
 	"/",
-	authorizeRoles(["ADMIN", "OWNER", "STAFF"]),
+	authorizeRoles(["ADMIN", "OWNER"]),
 	validate(createStockSchema),
 	createStockHandler,
 );

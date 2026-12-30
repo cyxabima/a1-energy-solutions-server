@@ -5,13 +5,14 @@ import {
 	getTopProductsHandler,
 } from "../controllers/report.controller.js";
 import verifyJwt from "../middlewares/auth.middleware.js";
+import { authorizeRoles } from "../middlewares/role-handler.middleware.js";
 
 const router: ExpressRouter = Router();
 
 router.use(verifyJwt);
 
-router.get("/sales", getSalesReportHandler);
-router.get("/products", getTopProductsHandler);
-router.get("/customers", getTopCustomersHandler);
+router.get("/sales", authorizeRoles(["ADMIN", "OWNER"]), getSalesReportHandler);
+router.get("/products", authorizeRoles(["ADMIN", "OWNER"]), getTopProductsHandler);
+router.get("/customers", authorizeRoles(["ADMIN", "OWNER"]), getTopCustomersHandler);
 
 export default router;

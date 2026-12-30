@@ -44,7 +44,7 @@ router.post(
 );
 router.post(
 	"/:id/cancel",
-	authorizeRoles(["ADMIN", "OWNER", "STAFF"]),
+	authorizeRoles(["ADMIN", "OWNER"]),
 	cancelInvoiceHandler,
 );
 router.delete("/:id", authorizeRoles(["ADMIN"]), deleteInvoiceHandler);
